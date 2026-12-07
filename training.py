@@ -61,6 +61,35 @@ class Training:
         plt.show()
 
 
+    def evaluate(self):
+            old_exploration_rate = self.agent.exploration_rate
+            self.agent.exploration_rate = 0
+            state = self.game.reset()
+            total_reward = 0
+            truncated = False
+            terminal = False
+            path = [state]
+            steps = 0
+            treasure = ""
+            while not truncated and not terminal:
+                            action = self.agent.choose_action(state)
+                            next_state, reward, terminal, truncated = self.game.step(action)
+                            total_reward += reward
+                            state = next_state
+                            path.append(state)
+                            steps += 1
+                            if self.game.grid[state] == 3:
+                                  treasure = "small"
+                            elif self.game.grid[state] == 4:
+                                  treasure = "big"
+                            else:
+                                  continue
+                                  
+            self.agent.exploration_rate = old_exploration_rate
+            return path, total_reward, steps, treasure
+
+
+
 if __name__ == "__main__":
     training = Training(n_episodes=1000)
     training.train()
@@ -73,5 +102,25 @@ if __name__ == "__main__":
 
     print("Total episodes:")
     print(len(training.episode_rewards))
+
+    q_table_before = training.agent.q_table.copy()
+    epsilon_before = training.agent.exploration_rate
+
+    path, total_reward, steps, treasure = training.evaluate()
+
+    print("\nEvaluation Results:")
+    print("Path:", path)
+    print("Total Reward:", total_reward)
+    print("Steps:", steps)
+    print("Treasure:", treasure)
+
+    print("Q-table unchanged:",
+      np.array_equal(q_table_before, training.agent.q_table))
+
+    print("Exploration rate restored:",
+      epsilon_before == training.agent.exploration_rate)
+
+    print("Path length correct:",
+      len(path) == steps + 1)
 
     training.plot_rewards()
