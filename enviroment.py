@@ -2,10 +2,15 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class TreasureHunter:
-    def __init__(self):
+    def __init__(self, max_steps = 100, wall_penalty = -2, step_penalty = -1, trap_penalty = -10, small_treasure_reward = 10, big_treasure_reward = 30):
         self.grid_size = 8        
         self.n_actions = 4
-        self.max_steps = 100
+        self.max_steps = max_steps
+        self.wall_penalty = wall_penalty
+        self.step_penalty = step_penalty
+        self.trap_penalty = trap_penalty
+        self.small_treasure_reward = small_treasure_reward
+        self.big_treasure_reward = big_treasure_reward
         self.steps = 0
         self.grid = np.zeros((self.grid_size, self.grid_size), dtype=int)
     
@@ -47,33 +52,46 @@ class TreasureHunter:
         next_state = self.get_next_state(self.state, action)
         self.steps += 1
         if next_state == self.state:
-            reward = -2
+            reward = self.wall_penalty
         elif self.grid[next_state] == 0:
-            reward = -1
+            reward = self.step_penalty
         elif self.grid[next_state] == 2:
-            reward = -10
+            reward = self.trap_penalty
         elif self.grid[next_state] == 3:
-            reward = 10
+            reward = self.small_treasure_reward
         elif self.grid[next_state] == 4:
-            reward = 30
+            reward = self.big_treasure_reward
         self.state = next_state
         terminal = self.is_terminal(next_state)
         truncated = self.is_truncated()
         return next_state, reward, terminal, truncated
 
 
-#test    
-game = TreasureHunter()
+#test 
+if __name__ == "__main__":
+    game = TreasureHunter(
+        max_steps=50,
+        wall_penalty=-5,
+        step_penalty=-2,
+        trap_penalty=-25,
+        small_treasure_reward=15,
+        big_treasure_reward=50
+    )
 
-game.state = (2, 1)
-print(game.step(1))  # wall
+    game.state = (2, 1)
+    print(game.step(1))  # wall
 
-game.state = (4, 3)
-print(game.step(1))  # trap
+    game.state = (4, 3)
+    print(game.step(1))  # trap
 
-game.state = (0, 5)
-print(game.step(1))  # small treasure
+    game.state = (0, 5)
+    print(game.step(1))  # small treasure
 
-game.reset()
-game.steps = 99
-print(game.step(1))
+    game.state = (7, 6)
+    print(game.step(1))  # big treasure
+
+    game.reset()
+    game.steps = 49
+    print(game.step(1))  # truncation
+
+

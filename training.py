@@ -4,11 +4,32 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 class Training:
-    def __init__(self, n_episodes = 1000):
-        self.game = TreasureHunter()
+    def __init__(self, 
+    n_episodes = 1000, 
+    learning_rate=0.1, 
+    discount_factor=0.9, 
+    exploration_rate=0.1, 
+    max_steps=100, 
+    wall_penalty=-2,
+    step_penalty=-1,
+    trap_penalty=-10,
+    small_treasure_reward=10,
+    big_treasure_reward=30):
+        self.game = TreasureHunter(
+              max_steps,
+              wall_penalty,
+              step_penalty,
+              trap_penalty,
+              small_treasure_reward,
+              big_treasure_reward
+        )
         self.agent = QLearningAgent(
             self.game.grid_size,
-            self.game.n_actions)
+            self.game.n_actions,
+            learning_rate,
+            discount_factor,
+            exploration_rate 
+            )
         self.n_episodes = n_episodes
         self.episode_rewards = []
 
@@ -91,36 +112,27 @@ class Training:
 
 
 if __name__ == "__main__":
-    training = Training(n_episodes=1000)
-    training.train()
+    training = Training(
+    n_episodes=2000,
+    learning_rate=0.2,
+    discount_factor=0.95,
+    exploration_rate=0.3,
+    max_steps=150,
+    wall_penalty=-5,
+    step_penalty=-2,
+    trap_penalty=-25,
+    small_treasure_reward=15,
+    big_treasure_reward=50
+)
 
-    print("First 10 episodes:")
-    print(training.episode_rewards[:10])
+    print("Episodes:", training.n_episodes)
+    print("Learning rate:", training.agent.learning_rate)
+    print("Discount factor:", training.agent.discount_factor)
+    print("Exploration rate:", training.agent.exploration_rate)
 
-    print("Last 10 episodes:")
-    print(training.episode_rewards[-10:])
-
-    print("Total episodes:")
-    print(len(training.episode_rewards))
-
-    q_table_before = training.agent.q_table.copy()
-    epsilon_before = training.agent.exploration_rate
-
-    path, total_reward, steps, treasure = training.evaluate()
-
-    print("\nEvaluation Results:")
-    print("Path:", path)
-    print("Total Reward:", total_reward)
-    print("Steps:", steps)
-    print("Treasure:", treasure)
-
-    print("Q-table unchanged:",
-      np.array_equal(q_table_before, training.agent.q_table))
-
-    print("Exploration rate restored:",
-      epsilon_before == training.agent.exploration_rate)
-
-    print("Path length correct:",
-      len(path) == steps + 1)
-
-    training.plot_rewards()
+    print("Max steps:", training.game.max_steps)
+    print("Wall penalty:", training.game.wall_penalty)
+    print("Step penalty:", training.game.step_penalty)
+    print("Trap penalty:", training.game.trap_penalty)
+    print("Small treasure:", training.game.small_treasure_reward)
+    print("Big treasure:", training.game.big_treasure_reward)
