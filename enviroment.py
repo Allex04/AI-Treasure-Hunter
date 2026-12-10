@@ -1,8 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from maps import MAPS
 
 class TreasureHunter:
-    def __init__(self, max_steps = 100, wall_penalty = -2, step_penalty = -1, trap_penalty = -10, small_treasure_reward = 10, big_treasure_reward = 30):
+    def __init__(self, max_steps = 100, wall_penalty = -2, step_penalty = -1, trap_penalty = -10, small_treasure_reward = 10, big_treasure_reward = 30, map_id = 0):
+        self.grid = np.array(MAPS[map_id], dtype=int)
         self.grid_size = 8        
         self.n_actions = 4
         self.max_steps = max_steps
@@ -12,14 +14,7 @@ class TreasureHunter:
         self.small_treasure_reward = small_treasure_reward
         self.big_treasure_reward = big_treasure_reward
         self.steps = 0
-        self.grid = np.zeros((self.grid_size, self.grid_size), dtype=int)
     
-        self.grid[2,2] = 1
-        self.grid[2,3] = 1
-        self.grid[2,4] = 1
-        self.grid [4,4] = 2
-        self.grid [0,6] = 3
-        self.grid [7,7] = 4
         self.start_state = (0,0)
         self.state = self.start_state
 
@@ -78,6 +73,18 @@ if __name__ == "__main__":
         big_treasure_reward=50
     )
 
+    game0 = TreasureHunter(map_id=0)
+    game1 = TreasureHunter(map_id=1)
+
+    print("Map 0:")
+    print(game0.grid)
+
+    print("Map 1:")
+    print(game1.grid)
+
+    print("Maps are different:",
+        not np.array_equal(game0.grid, game1.grid))
+
     game.state = (2, 1)
     print(game.step(1))  # wall
 
@@ -93,5 +100,7 @@ if __name__ == "__main__":
     game.reset()
     game.steps = 49
     print(game.step(1))  # truncation
+
+
 
 

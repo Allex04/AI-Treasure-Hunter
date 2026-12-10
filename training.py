@@ -14,14 +14,16 @@ class Training:
     step_penalty=-1,
     trap_penalty=-10,
     small_treasure_reward=10,
-    big_treasure_reward=30):
+    big_treasure_reward=30,
+    map_id = 0):
         self.game = TreasureHunter(
               max_steps,
               wall_penalty,
               step_penalty,
               trap_penalty,
               small_treasure_reward,
-              big_treasure_reward
+              big_treasure_reward,
+              map_id
         )
         self.agent = QLearningAgent(
             self.game.grid_size,
@@ -113,26 +115,29 @@ class Training:
 
 if __name__ == "__main__":
     training = Training(
-    n_episodes=2000,
-    learning_rate=0.2,
-    discount_factor=0.95,
-    exploration_rate=0.3,
-    max_steps=150,
-    wall_penalty=-5,
-    step_penalty=-2,
-    trap_penalty=-25,
-    small_treasure_reward=15,
-    big_treasure_reward=50
-)
+        map_id=3,
+        n_episodes=2000,
+        discount_factor=0.95,
+        exploration_rate=0.3
+    )
 
-    print("Episodes:", training.n_episodes)
-    print("Learning rate:", training.agent.learning_rate)
-    print("Discount factor:", training.agent.discount_factor)
-    print("Exploration rate:", training.agent.exploration_rate)
+    print("Selected map:")
+    print(training.game.grid)
 
-    print("Max steps:", training.game.max_steps)
-    print("Wall penalty:", training.game.wall_penalty)
-    print("Step penalty:", training.game.step_penalty)
-    print("Trap penalty:", training.game.trap_penalty)
-    print("Small treasure:", training.game.small_treasure_reward)
-    print("Big treasure:", training.game.big_treasure_reward)
+    training.train()
+
+    print("\nFirst 10 episodes:")
+    print(training.episode_rewards[:10])
+
+    print("\nLast 10 episodes:")
+    print(training.episode_rewards[-10:])
+
+    path, total_reward, steps, treasure = training.evaluate()
+
+    print("\nEvaluation Results:")
+    print("Path:", path)
+    print("Total Reward:", total_reward)
+    print("Steps:", steps)
+    print("Treasure:", treasure)
+
+    training.plot_rewards()
