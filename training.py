@@ -34,6 +34,7 @@ class Training:
             )
         self.n_episodes = n_episodes
         self.episode_rewards = []
+        self.episode_treasures = []
 
     def train(self):
         for i in range (self.n_episodes):
@@ -47,8 +48,16 @@ class Training:
                 self.agent.update_q_value(state, action, reward, next_state, terminal)
                 total_reward += reward
                 state = next_state
+
+            if self.game.grid[state] == 3:
+                treasure = "small"
+            elif self.game.grid[state] == 4:
+                treasure = "big"
+            else:
+                treasure = "none"
                 
             self.episode_rewards.append(total_reward)
+            self.episode_treasures.append(treasure)
 
     def plot_rewards(self):
         rewards = self.episode_rewards
@@ -111,33 +120,70 @@ class Training:
             self.agent.exploration_rate = old_exploration_rate
             return path, total_reward, steps, treasure
 
+    def plot_treasure_discovery(self):
+
+        window = 100
+
+        small_rewards = []
+        big_rewards = []
+
+        for i in range(len(self.episode_treasures) - window + 1):
+
+            current_window = self.episode_treasures[i:i + window]
+
+            small_count = current_window.count("small")
+            big_count = current_window.count("big")
+
+            small_rewards.append(small_count)
+            big_rewards.append(big_count)
+
+        episodes = range(window, len(self.episode_treasures) + 1)
+
+        plt.figure(figsize=(12, 6))
+
+        plt.plot(episodes, small_rewards, label="Small Treasure")
+        plt.plot(episodes, big_rewards, label="Big Treasure")
+
+        plt.xlabel("Episode")
+        plt.ylabel("Treasures Found (per 100 episodes)")
+        plt.title("Treasure Discovery During Training")
+
+        plt.legend()
+        plt.grid(alpha=0.3)
+        plt.tight_layout()
+        plt.show()
+
 
 
 if __name__ == "__main__":
     training = Training(
-        map_id=3,
-        n_episodes=2000,
-        discount_factor=0.95,
-        exploration_rate=0.3
-    )
-
-    print("Selected map:")
-    print(training.game.grid)
+    map_id=1,
+    n_episodes=2000,
+    learning_rate=0.1,
+    discount_factor=0.99,
+    exploration_rate=0.5,
+    trap_penalty=-10
+)
 
     training.train()
 
-    print("\nFirst 10 episodes:")
-    print(training.episode_rewards[:10])
+    training.plot_treasure_discovery()
 
-    print("\nLast 10 episodes:")
-    print(training.episode_rewards[-10:])
+    path, reward, steps, treasure = training.evaluate()
 
-    path, total_reward, steps, treasure = training.evaluate()
-
-    print("\nEvaluation Results:")
+    print("\nEvaluation:")
     print("Path:", path)
-    print("Total Reward:", total_reward)
+    print("Reward:", reward)
     print("Steps:", steps)
     print("Treasure:", treasure)
 
-    training.plot_rewards()
+    print("Total episodes:", len(training.episode_treasures))
+    print("Small:", training.episode_treasures.count("small"))
+    print("Big:", training.episode_treasures.count("big"))
+    print("None:", training.episode_treasures.count("none"))
+
+    print("\nQ-values for start state:")
+    print(training.agent.q_table[0, 0])
+
+    print("\nBest action:")
+    print(np.argmax(training.agent.q_table[0, 0]))
