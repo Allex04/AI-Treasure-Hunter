@@ -120,34 +120,40 @@ class Training:
             self.agent.exploration_rate = old_exploration_rate
             return path, total_reward, steps, treasure
 
-    def plot_treasure_discovery(self):
+
+    def plot_learning_curve(self):
 
         window = 100
 
-        small_rewards = []
-        big_rewards = []
+        small_rates = []
+        big_rates = []
+        none_rates = []
 
         for i in range(len(self.episode_treasures) - window + 1):
 
             current_window = self.episode_treasures[i:i + window]
 
-            small_count = current_window.count("small")
-            big_count = current_window.count("big")
+            small_rate = current_window.count("small") / window * 100
+            big_rate = current_window.count("big") / window * 100
+            none_rate = current_window.count("none") / window * 100
 
-            small_rewards.append(small_count)
-            big_rewards.append(big_count)
+            small_rates.append(small_rate)
+            big_rates.append(big_rate)
+            none_rates.append(none_rate)
 
         episodes = range(window, len(self.episode_treasures) + 1)
 
         plt.figure(figsize=(12, 6))
 
-        plt.plot(episodes, small_rewards, label="Small Treasure")
-        plt.plot(episodes, big_rewards, label="Big Treasure")
+        plt.plot(episodes, small_rates, label="Small Treasure")
+        plt.plot(episodes, big_rates, label="Big Treasure")
+        plt.plot(episodes, none_rates, label="No Treasure")
 
         plt.xlabel("Episode")
-        plt.ylabel("Treasures Found (per 100 episodes)")
-        plt.title("Treasure Discovery During Training")
+        plt.ylabel("Percentage (%)")
+        plt.title("Learning Curve – Treasure Discovery Rate")
 
+        plt.ylim(0, 100)
         plt.legend()
         plt.grid(alpha=0.3)
         plt.tight_layout()
@@ -167,7 +173,7 @@ if __name__ == "__main__":
 
     training.train()
 
-    training.plot_treasure_discovery()
+    training.plot_learning_curve()
 
     path, reward, steps, treasure = training.evaluate()
 
