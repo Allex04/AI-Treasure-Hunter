@@ -157,7 +157,3 @@ The current agent learns a separate table for each discrete 8×8 environment. Tr
 - Implement Value Iteration as an optimal-policy benchmark.
 - Compare epsilon decay with constant exploration rates.
 - Extend experiments across additional environments and parameter settings.
-
-## License
-
-This repository does not currently include a license file.
