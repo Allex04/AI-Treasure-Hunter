@@ -36,9 +36,12 @@ class Training:
         self.episode_rewards = []
         self.episode_treasures = []
 
-    def train(self):
+    def train(self, on_episode=None):
+        """Optionally report the start and every resulting state after each episode."""
         for i in range (self.n_episodes):
             state = self.game.reset()
+            if on_episode is not None:
+                path = [state]
             total_reward = 0
             truncated = False
             terminal = False
@@ -48,6 +51,8 @@ class Training:
                 self.agent.update_q_value(state, action, reward, next_state, terminal)
                 total_reward += reward
                 state = next_state
+                if on_episode is not None:
+                    path.append(state)
 
             if self.game.grid[state] == 3:
                 treasure = "small"
@@ -58,6 +63,8 @@ class Training:
                 
             self.episode_rewards.append(total_reward)
             self.episode_treasures.append(treasure)
+            if on_episode is not None:
+                on_episode(path, treasure)
 
     def plot_rewards(self):
         rewards = self.episode_rewards
