@@ -4,18 +4,37 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 class Training:
-    def __init__(self, 
-    n_episodes = 1000, 
-    learning_rate=0.1, 
-    discount_factor=0.9, 
-    exploration_rate=0.1, 
-    max_steps=100, 
-    wall_penalty=-2,
-    step_penalty=-1,
-    trap_penalty=-10,
-    small_treasure_reward=10,
-    big_treasure_reward=30,
-    map_id = 0):
+    def __init__(
+        self,
+        n_episodes=1000,
+        learning_rate=0.1,
+        discount_factor=0.9,
+        exploration_rate=None,
+        max_steps=100,
+        wall_penalty=-2,
+        step_penalty=-1,
+        trap_penalty=-10,
+        small_treasure_reward=10,
+        big_treasure_reward=30,
+        map_id=0,
+        use_epsilon_decay=False,
+        epsilon_decay=0.997,
+        min_epsilon=0.05,
+    ):
+        if exploration_rate is None:
+            exploration_rate = 1.0 if use_epsilon_decay else 0.1
+        if not 0 <= exploration_rate <= 1:
+            raise ValueError("Initial epsilon must be between 0 and 1")
+        if use_epsilon_decay:
+            if not 0 <= min_epsilon <= exploration_rate:
+                raise ValueError("Minimum epsilon must be between 0 and initial epsilon")
+            if not 0 <= epsilon_decay <= 1:
+                raise ValueError("Epsilon decay must be between 0 and 1")
+        self.use_epsilon_decay = use_epsilon_decay
+        self.epsilon_decay = epsilon_decay
+        self.min_epsilon = min_epsilon
+        self.episode_epsilons = []
+        self.discounted_return = None
         self.game = TreasureHunter(
               max_steps,
               wall_penalty,
@@ -39,6 +58,7 @@ class Training:
     def train(self, on_episode=None):
         """Optionally report the start and every resulting state after each episode."""
         for i in range (self.n_episodes):
+            epsilon = self.agent.exploration_rate
             state = self.game.reset()
             if on_episode is not None:
                 path = [state]
@@ -61,6 +81,9 @@ class Training:
             else:
                 treasure = "none"
                 
+            self.episode_epsilons.append(epsilon)
+            if self.use_epsilon_decay:
+                self.agent.exploration_rate = max(self.min_epsilon, epsilon * self.epsilon_decay)
             self.episode_rewards.append(total_reward)
             self.episode_treasures.append(treasure)
             if on_episode is not None:
@@ -101,32 +124,26 @@ class Training:
 
 
     def evaluate(self):
-            old_exploration_rate = self.agent.exploration_rate
-            self.agent.exploration_rate = 0
+        """Keep the original return tuple for console and experiment callers."""
+        old_epsilon = self.agent.exploration_rate
+        self.agent.exploration_rate = 0
+        try:
             state = self.game.reset()
-            total_reward = 0
-            truncated = False
-            terminal = False
             path = [state]
-            steps = 0
-            treasure = ""
-            while not truncated and not terminal:
-                            action = self.agent.choose_action(state)
-                            next_state, reward, terminal, truncated = self.game.step(action)
-                            total_reward += reward
-                            state = next_state
-                            path.append(state)
-                            steps += 1
-                            if self.game.grid[state] == 3:
-                                  treasure = "small"
-                            elif self.game.grid[state] == 4:
-                                  treasure = "big"
-                            else:
-                                  continue
-                                  
-            self.agent.exploration_rate = old_exploration_rate
-            return path, total_reward, steps, treasure
-
+            total_reward = 0
+            self.discounted_return = 0
+            while True:
+                action = self.agent.choose_action(state)
+                state, reward, terminal, truncated = self.game.step(action)
+                self.discounted_return += self.agent.discount_factor ** (len(path) - 1) * reward
+                total_reward += reward
+                path.append(state)
+                if terminal or truncated:
+                    break
+            treasure = {3: "small", 4: "big"}.get(self.game.grid[state], "")
+            return path, total_reward, len(path) - 1, treasure
+        finally:
+            self.agent.exploration_rate = old_epsilon
 
     def plot_learning_curve(self):
 

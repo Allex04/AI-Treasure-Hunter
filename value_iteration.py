@@ -10,6 +10,8 @@ class ValueIteration:
         tolerance=1e-8,
         max_iterations=10000
     ):
+        if not 0 <= discount_factor < 1:
+            raise ValueError("Value Iteration requires 0 <= discount_factor < 1")
         self.env = env
         self.discount_factor = discount_factor
         self.tolerance = tolerance
