@@ -43,10 +43,11 @@ class TreasureHunter:
             return tuple(state)
         else:
             return tuple(next_state)
-    def step(self, action):
-        next_state = self.get_next_state(self.state, action)
-        self.steps += 1
-        if next_state == self.state:
+
+    def get_transition(self, state, action):
+        next_state = self.get_next_state(state, action)
+
+        if next_state == state:
             reward = self.wall_penalty
         elif self.grid[next_state] == 0:
             reward = self.step_penalty
@@ -56,9 +57,20 @@ class TreasureHunter:
             reward = self.small_treasure_reward
         elif self.grid[next_state] == 4:
             reward = self.big_treasure_reward
-        self.state = next_state
+
         terminal = self.is_terminal(next_state)
+
+        return next_state, reward, terminal
+    
+    def step(self, action):
+        next_state, reward, terminal = self.get_transition(
+            self.state, action
+        )
+
+        self.steps += 1
+        self.state = next_state
         truncated = self.is_truncated()
+
         return next_state, reward, terminal, truncated
 
 
